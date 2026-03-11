@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reaction Study</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --border: #2a2a2a;
+    --text: #f0f0f0;
+    --muted: #666;
+    --accent: #e8e8e8;
+    --red: #e8372a;
+    --white: #ffffff;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .screen {
+    display: none;
+    width: 100%;
+    min-height: 100vh;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 40px 24px;
+    animation: fadeIn 0.4s ease;
+  }
+  .screen.active { display: flex; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* INTRO */
+  .intro-card {
+    max-width: 480px;
+    width: 100%;
+  }
+
+  .lab-label {
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 32px;
+  }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 10vw, 80px);
+    line-height: 0.95;
+    letter-spacing: 1px;
+    color: var(--white);
+    margin-bottom: 20px;
+  }
+
+  h1 span { color: var(--red); }
+
+  .intro-desc {
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--muted);
+    margin-bottom: 40px;
+    border-left: 2px solid var(--border);
+    padding-left: 16px;
+  }
+
+  /* FORM */
+  .form-group {
+    margin-bottom: 20px;
+  }
+
+  label {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  input[type="number"],
+  select {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    padding: 12px 16px;
+    outline: none;
+    transition: border-color 0.2s;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  input[type="number"]:focus,
+  select:focus {
+    border-color: var(--accent);
+  }
+
+  select option { background: var(--surface); }
+
+  .radio-group {
+    display: flex;
+    gap: 12px;
+  }
+
+  .radio-option {
+    flex: 1;
+    position: relative;
+  }
+
+  .radio-option input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .radio-option label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 11px;
+    letter-spacing: 2px;
+    margin: 0;
+  }
+
+  .radio-option input:checked + label {
+    border-color: var(--accent);
+    background: #1e1e1e;
+    color: var(--white);
+  }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 14px 32px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.15s;
+    width: 100%;
+    margin-top: 8px;
+  }
+
+  .btn-primary {
+    background: var(--white);
+    color: #000;
+  }
+
+  .btn-primary:hover { background: #e0e0e0; }
+
+  .btn-primary:disabled {
+    background: var(--border);
+    color: var(--muted);
+    cursor: not-allowed;
+  }
+
+  /* READY SCREEN */
+  .ready-content {
+    text-align: center;
+    max-width: 400px;
+  }
+
+  .ready-content h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 56px;
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+  }
+
+  .ready-content p {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.8;
+    margin-bottom: 40px;
+    letter-spacing: 1px;
+  }
+
+  /* EXPERIMENT SCREEN */
+  #screen-experiment {
+    background: var(--bg);
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    position: relative;
+  }
+
+  .flash-area {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.05s;
+  }
+
+  .flash-area.colour-none { background: var(--bg); }
+  .flash-area.colour-red { background: var(--red); }
+  .flash-area.colour-white { background: var(--white); }
+
+  .trial-counter {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: rgba(255,255,255,0.2);
+    z-index: 10;
+    pointer-events: none;
+  }
+
+  .tap-hint {
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: rgba(255,255,255,0.08);
+    text-transform: uppercase;
+    pointer-events: none;
+  }
+
+  /* RESULTS */
+  .results-card {
+    max-width: 480px;
+    width: 100%;
+  }
+
+  .results-card h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+
+  .results-subtitle {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    margin-bottom: 36px;
+    text-transform: uppercase;
+  }
+
+  .stat-block {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 20px;
+  }
+
+  .stat-label {
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .stat-value {
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--white);
+  }
+
+  .stat-unit {
+    font-size: 11px;
+    color: var(--muted);
+    margin-left: 2px;
+  }
+
+  .colour-breakdown {
+    margin-bottom: 28px;
+  }
+
+  .breakdown-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+
+  .colour-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .dot-red { background: var(--red); }
+  .dot-white { background: var(--white); }
+
+  .breakdown-label { flex: 1; color: var(--muted); }
+  .breakdown-value { color: var(--white); font-weight: 500; }
+
+  .submit-status {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 16px;
+    min-height: 20px;
+  }
+
+  .submit-status.success { color: #4ade80; }
+  .submit-status.error { color: var(--red); }
+
+  /* SPINNER */
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spinner {
+    display: inline-block;
+    width: 10px; height: 10px;
+    border: 1px solid var(--muted);
+    border-top-color: var(--white);
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+
+  /* WAITING PULSE */
+  .waiting-dot {
+    width: 6px; height: 6px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 50%;
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.15; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.4); }
+  }
+</style>
+</head>
+<body>
+
+<!-- SCREEN 1: INTRO + DEMOGRAPHICS -->
+<div id="screen-intro" class="screen active">
+  <div class="intro-card">
+    <p class="lab-label">Perception Lab · Study 001</p>
+    <h1>REACTION<br><span>TIME</span><br>STUDY</h1>
+    <p class="intro-desc">
+      A short experiment measuring how quickly you respond to visual stimuli.<br>
+      Takes less than 2 minutes. No right or wrong answers.
+    </p>
+
+    <div class="form-group">
+      <label>Age</label>
+      <input type="number" id="input-age" min="5" max="99" placeholder="e.g. 34">
+    </div>
+
+    <div class="form-group">
+      <label>Gender</label>
+      <div class="radio-group">
+        <div class="radio-option">
+          <input type="radio" name="gender" id="g-male" value="Male">
+          <label for="g-male">Male</label>
+        </div>
+        <div class="radio-option">
+          <input type="radio" name="gender" id="g-female" value="Female">
+          <label for="g-female">Female</label>
+        </div>
+        <div class="radio-option">
+          <input type="radio" name="gender" id="g-other" value="Other">
+          <label for="g-other">Other</label>
+        </div>
+        <div class="radio-option">
+          <input type="radio" name="gender" id="g-pnts" value="Prefer not to say">
+          <label for="g-pnts">Prefer not</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Do you drive?</label>
+      <div class="radio-group">
+        <div class="radio-option">
+          <input type="radio" name="drives" id="d-yes" value="Yes">
+          <label for="d-yes">Yes</label>
+        </div>
+        <div class="radio-option">
+          <input type="radio" name="drives" id="d-no" value="No">
+          <label for="d-no">No</label>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="btn-start" onclick="startExperiment()" disabled>
+      Begin Study →
+    </button>
+  </div>
+</div>
+
+<!-- SCREEN 2: READY -->
+<div id="screen-ready" class="screen">
+  <div class="ready-content">
+    <h2>GET<br>READY</h2>
+    <p>
+      A colour will flash on screen.<br>
+      Tap or click <em>anywhere</em> as fast as you can.<br>
+      5 rounds total.
+    </p>
+    <button class="btn btn-primary" onclick="beginTrials()">Start →</button>
+  </div>
+</div>
+
+<!-- SCREEN 3: EXPERIMENT -->
+<div id="screen-experiment" class="screen" onclick="handleClick()">
+  <div class="flash-area colour-none" id="flash-area">
+    <div class="waiting-dot" id="waiting-dot"></div>
+  </div>
+  <div class="trial-counter" id="trial-counter">1 / 5</div>
+  <p class="tap-hint" style="position:fixed;bottom:32px;left:50%;transform:translateX(-50%);z-index:10;">TAP ANYWHERE</p>
+</div>
+
+<!-- SCREEN 4: RESULTS -->
+<div id="screen-results" class="screen">
+  <div class="results-card">
+    <h2>YOUR<br>RESULTS</h2>
+    <p class="results-subtitle">Reaction time summary</p>
+
+    <div class="stat-block">
+      <div class="stat">
+        <div class="stat-label">Average</div>
+        <div class="stat-value" id="res-avg">—<span class="stat-unit">ms</span></div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Fastest</div>
+        <div class="stat-value" id="res-best">—<span class="stat-unit">ms</span></div>
+      </div>
+    </div>
+
+    <div class="colour-breakdown" id="colour-breakdown"></div>
+
+    <div class="submit-status" id="submit-status">
+      <span class="spinner"></span> Saving results...
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── CONFIG ───────────────────────────────────────────────────────────────────
+const WEBHOOK_URL = 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE'; // ← paste your URL here
+const TOTAL_TRIALS = 5;
+const COLOURS = ['red', 'white'];
+const FLASH_DURATION = 800;    // ms colour stays on
+const MIN_DELAY = 1200;        // min gap between flashes
+const MAX_DELAY = 3500;        // max gap between flashes
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let demographics = {};
+let trials = [];       // { colour, reactionTime }
+let currentTrial = 0;
+let flashStartTime = null;
+let isFlashing = false;
+let trialTimeout = null;
+let flashTimeout = null;
+
+// ─── FORM VALIDATION ──────────────────────────────────────────────────────────
+function checkForm() {
+  const age = document.getElementById('input-age').value;
+  const gender = document.querySelector('input[name="gender"]:checked');
+  const drives = document.querySelector('input[name="drives"]:checked');
+  const btn = document.getElementById('btn-start');
+  btn.disabled = !(age && parseInt(age) >= 5 && parseInt(age) <= 99 && gender && drives);
+}
+
+document.getElementById('input-age').addEventListener('input', checkForm);
+document.querySelectorAll('input[name="gender"]').forEach(r => r.addEventListener('change', checkForm));
+document.querySelectorAll('input[name="drives"]').forEach(r => r.addEventListener('change', checkForm));
+
+// ─── SCREENS ──────────────────────────────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+}
+
+// ─── EXPERIMENT FLOW ──────────────────────────────────────────────────────────
+function startExperiment() {
+  demographics = {
+    age: parseInt(document.getElementById('input-age').value),
+    gender: document.querySelector('input[name="gender"]:checked').value,
+    drives: document.querySelector('input[name="drives"]:checked').value,
+  };
+  trials = [];
+  currentTrial = 0;
+  showScreen('ready');
+}
+
+function beginTrials() {
+  showScreen('experiment');
+  setTimeout(scheduleNextFlash, 800);
+}
+
+function scheduleNextFlash() {
+  const delay = MIN_DELAY + Math.random() * (MAX_DELAY - MIN_DELAY);
+  trialTimeout = setTimeout(showFlash, delay);
+}
+
+function showFlash() {
+  if (currentTrial >= TOTAL_TRIALS) return;
+
+  const colour = COLOURS[Math.floor(Math.random() * COLOURS.length)];
+  const flashArea = document.getElementById('flash-area');
+  const dot = document.getElementById('waiting-dot');
+
+  dot.style.display = 'none';
+  flashArea.className = 'flash-area colour-' + colour;
+  isFlashing = true;
+  flashStartTime = performance.now();
+
+  updateCounter();
+
+  // Auto-advance if no click (missed trial)
+  flashTimeout = setTimeout(() => {
+    if (isFlashing) {
+      recordTrial(colour, null); // null = missed
+    }
+  }, FLASH_DURATION + 1000);
+}
+
+function handleClick() {
+  if (!isFlashing) return;
+
+  const rt = Math.round(performance.now() - flashStartTime);
+  const colour = document.getElementById('flash-area').classList[1].replace('colour-', '');
+  clearTimeout(flashTimeout);
+  recordTrial(colour, rt);
+}
+
+function recordTrial(colour, rt) {
+  isFlashing = false;
+  const flashArea = document.getElementById('flash-area');
+  const dot = document.getElementById('waiting-dot');
+
+  flashArea.className = 'flash-area colour-none';
+  dot.style.display = 'block';
+
+  trials.push({ colour, reactionTime: rt });
+  currentTrial++;
+
+  if (currentTrial >= TOTAL_TRIALS) {
+    setTimeout(showResults, 400);
+  } else {
+    updateCounter();
+    scheduleNextFlash();
+  }
+}
+
+function updateCounter() {
+  document.getElementById('trial-counter').textContent =
+    (currentTrial + 1) + ' / ' + TOTAL_TRIALS;
+}
+
+// ─── RESULTS ──────────────────────────────────────────────────────────────────
+function showResults() {
+  showScreen('results');
+
+  const valid = trials.filter(t => t.reactionTime !== null);
+  const avg = valid.length ? Math.round(valid.reduce((s, t) => s + t.reactionTime, 0) / valid.length) : null;
+  const best = valid.length ? Math.min(...valid.map(t => t.reactionTime)) : null;
+
+  document.getElementById('res-avg').innerHTML = avg !== null
+    ? avg + '<span class="stat-unit">ms</span>' : '—';
+  document.getElementById('res-best').innerHTML = best !== null
+    ? best + '<span class="stat-unit">ms</span>' : '—';
+
+  // Per-colour breakdown
+  const breakdown = document.getElementById('colour-breakdown');
+  breakdown.innerHTML = '';
+  ['red', 'white'].forEach(c => {
+    const cTrials = valid.filter(t => t.colour === c);
+    const cAvg = cTrials.length
+      ? Math.round(cTrials.reduce((s, t) => s + t.reactionTime, 0) / cTrials.length)
+      : null;
+    const row = document.createElement('div');
+    row.className = 'breakdown-row';
+    row.innerHTML = `
+      <div class="colour-dot dot-${c}"></div>
+      <div class="breakdown-label">${c.charAt(0).toUpperCase() + c.slice(1)}</div>
+      <div class="breakdown-value">${cAvg !== null ? cAvg + ' ms' : 'n/a'}</div>
+    `;
+    breakdown.appendChild(row);
+  });
+
+  submitToSheets(avg, best);
+}
+
+// ─── GOOGLE SHEETS SUBMIT ─────────────────────────────────────────────────────
+async function submitToSheets(avg, best) {
+  const status = document.getElementById('submit-status');
+
+  const payload = {
+    timestamp: new Date().toISOString(),
+    age: demographics.age,
+    gender: demographics.gender,
+    drives: demographics.drives,
+    avgReaction: avg,
+    bestReaction: best,
+    trials: trials.map((t, i) => ({
+      trial: i + 1,
+      colour: t.colour,
+      reactionTime: t.reactionTime
+    }))
+  };
+
+  try {
+    await fetch(WEBHOOK_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    status.className = 'submit-status success';
+    status.textContent = '✓ Results saved. Thank you!';
+  } catch (err) {
+    status.className = 'submit-status error';
+    status.textContent = 'Could not save — please check your connection.';
+  }
+}
+</script>
+</body>
+</html>
